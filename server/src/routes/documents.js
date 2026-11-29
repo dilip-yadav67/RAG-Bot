@@ -2,7 +2,7 @@ import { Router } from "express";
 import multer from "multer";
 import { config } from "../config.js";
 import { Chunk, Doc } from "../models.js";
-import { embed } from "../services/embeddings.js";
+import { embed, embedderName } from "../services/embeddings.js";
 import { extractPages, splitText } from "../services/ingest.js";
 
 const router = Router();
@@ -29,6 +29,17 @@ router.post("/", upload.single("file"), async (req, res) => {
     return res.status(422).json({ error: "No text found in this PDF. It may be a scanned PDF (OCR needed)." });
   }
 
+  // Embed first: if this fails, the old copy of the file (if any) is left untouched
+  let vectors;
+  try {
+    vectors = await embed(pieces.map((p) => p.text));
+  } catch (err) {
+    console.error(err);
+    return res.status(502).json({
+      error: `Could not process the PDF (${err.message}). Check that GEMINI_API_KEY is set on the server.`,
+    });
+  }
+
   // If the same file is uploaded again, remove the old copy first to avoid duplicates
   const old = await Doc.findOne({ user: req.userId, name: file.originalname });
   if (old) {
@@ -36,13 +47,13 @@ router.post("/", upload.single("file"), async (req, res) => {
     await old.deleteOne();
   }
 
-  const vectors = await embed(pieces.map((p) => p.text));
   const doc = await Doc.create({
     user: req.userId,
     name: file.originalname,
     pages: totalPages,
     chunks: pieces.length,
   });
+  const embedder = embedderName();
   await Chunk.insertMany(
     pieces.map((p, i) => ({
       user: req.userId,
@@ -50,6 +61,7 @@ router.post("/", upload.single("file"), async (req, res) => {
       file: doc.name,
       page: p.page,
       text: p.text,
+      embedder,
       embedding: vectors[i],
     }))
   );
