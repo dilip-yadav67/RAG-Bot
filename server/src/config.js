@@ -13,12 +13,17 @@ export const config = {
   claudeModel: process.env.CLAUDE_MODEL || "claude-sonnet-5-5",
   geminiModel: process.env.GEMINI_MODEL || "gemini-3.5-flash",
 
-  // Multilingual embedding model, so questions in any language can match the notes
-  embedModel: "Xenova/paraphrase-multilingual-MiniLM-L12-v2",
+  // Embeddings: "gemini" (light on memory, recommended) or "local" (needs 400 MB+ RAM).
+  // Leave EMBEDDINGS empty to pick automatically: Gemini if a key exists, otherwise local.
+  embeddings: (process.env.EMBEDDINGS || "").toLowerCase(),
+  geminiEmbedModel: process.env.GEMINI_EMBED_MODEL || "gemini-embedding-001",
+  embedDims: 768,
+  embedModel: "Xenova/paraphrase-multilingual-MiniLM-L12-v2", // only used for "local"
+
   chunkSize: 800,
   chunkOverlap: 100,
   topK: 4,
-  maxUploadMb: 20,
+  maxUploadMb: 10,
   historyTurns: 6,
 };
 
@@ -26,6 +31,9 @@ if (!config.jwtSecret) {
   throw new Error("JWT_SECRET is not set. Add it to server/.env or to the Environment tab on Render.");
 }
 if (!config.anthropicKey && !config.geminiKey) {
-  // Not fatal: the app starts, login and uploads work, only answering waits for a key
+  // Not fatal: the app starts, login works, only answering waits for a key
   console.warn("[config] No LLM API key set yet. Add GEMINI_API_KEY or ANTHROPIC_API_KEY to enable answers.");
+}
+if (!config.geminiKey && config.embeddings !== "gemini") {
+  console.warn("[config] No GEMINI_API_KEY: embeddings will run locally and need 400 MB+ of RAM (too much for Render free).");
 }
