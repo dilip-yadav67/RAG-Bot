@@ -9,19 +9,19 @@ export const User = model(
     {
       name: { type: String, required: true, trim: true },
       email: { type: String, required: true, unique: true, lowercase: true, trim: true },
-      password: { type: String, required: true }, // bcrypt hash, plain text kabhi nahi
+      password: { type: String, required: true }, // bcrypt hash, never plain text
     },
     { timestamps: true }
   )
 );
 
-// Ek uploaded PDF
+// One uploaded PDF
 export const Doc = model(
   "Doc",
   new Schema({ user: userRef, name: String, pages: Number, chunks: Number }, { timestamps: true })
 );
 
-// PDF ka ek tukda + uska embedding vector
+// One piece of a PDF + its embedding vector
 export const Chunk = model(
   "Chunk",
   new Schema({
@@ -30,7 +30,8 @@ export const Chunk = model(
     file: String,
     page: Number,
     text: String,
-    embedding: { type: [Number], select: false }, // list queries mein bhaari vector na aaye
+    embedder: String, // "gemini" or "local": which model made the vector
+    embedding: { type: [Number], select: false }, // heavy, so list queries skip it
   })
 );
 
