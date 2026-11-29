@@ -94,3 +94,11 @@ button:focus-visible,textarea:focus-visible{outline:2px solid var(--ink);outline
 .err{color:#d33;font-size:13.5px;text-align:center}
 .link{border:0;background:none;color:var(--mute);font-size:14px;padding:6px}
 .link:hover{color:var(--ink)}
+
+/* ---------- Colored mode (keep this block at the very end) ---------- */
+:root[data-theme="color"]{
+  --bg:#f4f1ff;--side:#ebe5ff;--ink:#1c1640;--mute:#6a5fa3;--line:#d8cff5;--hover:#ddd4fb;
+  --user:#e6dffd;--btn:#6a43ff;--btn-ink:#fff;--card:#fff;color-scheme:light;
+}
+:root[data-theme="color"] body{background:linear-gradient(160deg,#f4f1ff 0%,#e6f3ff 100%)}
+:root[data-theme="color"] .side{background:linear-gradient(180deg,#ebe5ff 0%,#d9ecff 100%)}
