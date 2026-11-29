@@ -1,9 +1,20 @@
 // All the functions that talk to the backend
+
+// Put your Render backend URL here (no trailing slash)
+const RENDER_URL = "https://YOUR-APP-NAME.onrender.com";
+
+// Locally (Vite proxy) and on Render itself the API is on the same domain, so no prefix is needed.
+// Anywhere else (e.g. Vercel) we call the Render backend directly.
+const sameDomain =
+  ["localhost", "127.0.0.1"].includes(location.hostname) ||
+  location.hostname === new URL(RENDER_URL).hostname;
+const API = sameDomain ? "" : RENDER_URL;
+
 const getToken = () => localStorage.getItem("token");
 
 async function request(path, { method = "GET", body } = {}) {
   const isForm = body instanceof FormData;
-  const res = await fetch(`/api${path}`, {
+  const res = await fetch(`${API}/api${path}`, {
     method,
     headers: {
       ...(body && !isForm ? { "Content-Type": "application/json" } : {}),
@@ -35,7 +46,7 @@ export const api = {
 
 // The answer arrives as Server-Sent Events: sources first, then tokens, then done
 export async function streamAnswer(chatId, question, { onSources, onToken, onError }) {
-  const res = await fetch(`/api/chats/${chatId}/messages`, {
+  const res = await fetch(`${API}/api/chats/${chatId}/messages`, {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${getToken()}` },
     body: JSON.stringify({ question }),
