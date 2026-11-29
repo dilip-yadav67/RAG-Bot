@@ -82,8 +82,16 @@ export function availableProviders() {
 // Streams the answer. If the first provider fails before sending any text
 // (bad key, quota, outage), the next available provider is tried automatically.
 export async function* generate(messages) {
+  const names = availableProviders();
+  if (!names.length) {
+    // The server can run without keys; the error only shows up when someone asks a question
+    const err = new Error("No API key configured");
+    err.code = "NO_API_KEY";
+    throw err;
+  }
+
   let lastError;
-  for (const name of availableProviders()) {
+  for (const name of names) {
     let started = false;
     try {
       for await (const text of providers[name].stream(messages)) {
@@ -98,5 +106,5 @@ export async function* generate(messages) {
       if (started) throw err; // part of the answer is already on screen, can't switch now
     }
   }
-  throw lastError ?? new Error("No API key configured");
+  throw lastError;
 }
