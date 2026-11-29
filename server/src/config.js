@@ -1,4 +1,4 @@
-// All settings in one place. Override anything in server/.env.
+// All settings in one place. Override anything in server/.env (or in Render's Environment tab).
 import "dotenv/config";
 
 export const config = {
@@ -6,7 +6,7 @@ export const config = {
   mongoUri: process.env.MONGO_URI || "mongodb://127.0.0.1:27017/pustak",
   jwtSecret: process.env.JWT_SECRET,
 
-  // LLM providers: at least one key is required
+  // LLM providers: optional at startup, you can add a key later
   anthropicKey: process.env.ANTHROPIC_API_KEY || "",
   geminiKey: process.env.GEMINI_API_KEY || "",
   llmProvider: (process.env.LLM_PROVIDER || "claude").toLowerCase(),
@@ -23,8 +23,9 @@ export const config = {
 };
 
 if (!config.jwtSecret) {
-  throw new Error("JWT_SECRET is not set. Create server/.env (see .env.example).");
+  throw new Error("JWT_SECRET is not set. Add it to server/.env or to the Environment tab on Render.");
 }
 if (!config.anthropicKey && !config.geminiKey) {
-  throw new Error("Set ANTHROPIC_API_KEY or GEMINI_API_KEY (or both) in server/.env.");
+  // Not fatal: the app starts, login and uploads work, only answering waits for a key
+  console.warn("[config] No LLM API key set yet. Add GEMINI_API_KEY or ANTHROPIC_API_KEY to enable answers.");
 }
