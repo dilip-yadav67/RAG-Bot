@@ -21,7 +21,7 @@ const allowedOrigins = (process.env.CLIENT_URL || "")
 
 app.use((req, res, next) => {
   const origin = req.headers.origin;
-  if (origin && allowedOrigins.includes(origin)) {
+  if (origin && (allowedOrigins.includes(origin) || allowedOrigins.includes("*"))) {
     res.set({
       "Access-Control-Allow-Origin": origin,
       "Access-Control-Allow-Headers": "Content-Type, Authorization",
