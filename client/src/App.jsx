@@ -4,6 +4,7 @@ import Chat from "./Chat";
 import Icon, { ICONS } from "./Icon";
 import Login from "./Login";
 import Sidebar from "./Sidebar";
+import { applyTheme, getTheme } from "./theme";
 
 export default function App() {
   const [user, setUser] = useState(null);
@@ -16,6 +17,7 @@ export default function App() {
   const [messages, setMessages] = useState([]);
   const [busy, setBusy] = useState(false);
   const [uploadMsg, setUploadMsg] = useState("");
+  const [theme, setTheme] = useState(getTheme());
 
   // On page load: if the saved token is still valid, go straight in
   useEffect(() => {
@@ -110,10 +112,10 @@ export default function App() {
     }
   }
 
-  function toggleTheme() {
-    const root = document.documentElement;
-    const dark = getComputedStyle(root).colorScheme === "dark";
-    root.setAttribute("data-theme", dark ? "light" : "dark");
+  // Day / Night / Colored mode (saved in the browser)
+  function changeTheme(id) {
+    applyTheme(id);
+    setTheme(id);
   }
 
   if (checking) return null;
@@ -124,7 +126,7 @@ export default function App() {
       <Sidebar
         open={sidebarOpen} user={user} chats={chats} activeId={activeId} docs={docs}
         onNew={newChat} onSelect={selectChat} onDeleteChat={deleteChat} onDeleteDoc={deleteDoc}
-        onTheme={toggleTheme} onLogout={logout}
+        theme={theme} onTheme={changeTheme} onLogout={logout}
       />
       <div className="main">
         <div className="bar">
