@@ -1,7 +1,7 @@
 // All the functions that talk to the backend
 
 // Put your Render backend URL here (no trailing slash)
-const RENDER_URL = "https://YOUR-APP-NAME.onrender.com";
+const RENDER_URL = "https://rag-bot-api-hx7h.onrender.com"; // no trailing slash
 
 // Locally (Vite proxy) and on Render itself the API is on the same domain, so no prefix is needed.
 // Anywhere else (e.g. Vercel) we call the Render backend directly.
