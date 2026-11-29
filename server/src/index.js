@@ -12,11 +12,32 @@ import documentRoutes from "./routes/documents.js";
 const app = express();
 app.use(express.json());
 
+// CORS: lets a frontend hosted elsewhere (e.g. Vercel) call this API.
+// Set CLIENT_URL on Render; use commas for more than one URL.
+const allowedOrigins = (process.env.CLIENT_URL || "")
+  .split(",")
+  .map((url) => url.trim().replace(/\/$/, ""))
+  .filter(Boolean);
+
+app.use((req, res, next) => {
+  const origin = req.headers.origin;
+  if (origin && allowedOrigins.includes(origin)) {
+    res.set({
+      "Access-Control-Allow-Origin": origin,
+      "Access-Control-Allow-Headers": "Content-Type, Authorization",
+      "Access-Control-Allow-Methods": "GET,POST,DELETE,OPTIONS",
+      Vary: "Origin",
+    });
+    if (req.method === "OPTIONS") return res.sendStatus(204); // browser preflight check
+  }
+  next();
+});
+
 app.use("/api/auth", authRoutes);
 app.use("/api/documents", requireAuth, documentRoutes);
 app.use("/api/chats", requireAuth, chatRoutes);
 
-// Production mein: built React app isi server se serve hota hai
+// In production the built React app is served by this same server
 const dist = path.join(path.dirname(fileURLToPath(import.meta.url)), "../../client/dist");
 if (fs.existsSync(dist)) {
   app.use(express.static(dist));
