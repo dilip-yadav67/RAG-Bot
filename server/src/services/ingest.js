@@ -3,16 +3,23 @@ import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
 
 export async function extractPages(buffer) {
   const pdf = await getDocument({ data: new Uint8Array(buffer), useSystemFonts: true }).promise;
+  const totalPages = pdf.numPages;
   const pages = [];
-  for (let i = 1; i <= pdf.numPages; i++) {
-    const content = await (await pdf.getPage(i)).getTextContent();
-    const text = content.items.map((item) => item.str).join(" ").replace(/\s+/g, " ").trim();
-    if (text) pages.push({ page: i, text });
+  try {
+    for (let i = 1; i <= totalPages; i++) {
+      const page = await pdf.getPage(i);
+      const content = await page.getTextContent();
+      const text = content.items.map((item) => item.str).join(" ").replace(/\s+/g, " ").trim();
+      if (text) pages.push({ page: i, text });
+      page.cleanup(); // free this page's memory before moving on
+    }
+  } finally {
+    await pdf.destroy(); // release the whole document
   }
-  return { pages, totalPages: pdf.numPages };
+  return { pages, totalPages };
 }
 
-// Sliding window. Koshish karte hain ki chunk kisi sentence ke end pe khatam ho.
+// Sliding window. We try to end each chunk at the end of a sentence.
 export function splitText(text, size, overlap) {
   const chunks = [];
   let start = 0;
@@ -24,7 +31,7 @@ export function splitText(text, size, overlap) {
     }
     chunks.push(text.slice(start, end).trim());
     if (end >= text.length) break;
-    start = end - overlap; // thoda peeche aao, taaki baat beech mein na kate
+    start = end - overlap; // step back a little so ideas aren't cut in half
   }
   return chunks.filter(Boolean);
 }
