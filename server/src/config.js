@@ -13,8 +13,7 @@ export const config = {
   claudeModel: process.env.CLAUDE_MODEL || "claude-sonnet-5-5",
   geminiModel: process.env.GEMINI_MODEL || "gemini-3.5-flash",
 
-  // Embeddings: "gemini" (light on memory, recommended) or "local" (needs 400 MB+ RAM).
-  // Leave EMBEDDINGS empty to pick automatically: Gemini if a key exists, otherwise local.
+  // Embeddings: "gemini" (default, light on memory) or "local" (needs 400 MB+ RAM, set EMBEDDINGS=local)
   embeddings: (process.env.EMBEDDINGS || "").toLowerCase(),
   geminiEmbedModel: process.env.GEMINI_EMBED_MODEL || "gemini-embedding-001",
   embedDims: 768,
