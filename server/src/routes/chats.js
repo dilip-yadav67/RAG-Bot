@@ -60,9 +60,9 @@ router.post("/:id/messages", async (req, res) => {
     if (chat.title === "New chat") chat.title = question.slice(0, 40);
     await chat.save();
     send("done", { title: chat.title });
-    } catch (err) {
-    if (err.code === "NO_API_KEY") {
-      send("error", "The AI is not set up yet. The site owner needs to add an API key (GEMINI_API_KEY or ANTHROPIC_API_KEY).");
+    }  catch (err) {
+    if (err.code === "NO_EMBED_KEY" || err.code === "NO_API_KEY") {
+      send("error", "API key missing. Please add GEMINI_API_KEY (or ANTHROPIC_API_KEY) in the server settings to get answers.");
     } else {
       console.error(err);
       send("error", "Could not generate an answer. Check your API keys and internet connection, then try again.");
