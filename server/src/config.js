@@ -34,6 +34,6 @@ if (!config.anthropicKey && !config.geminiKey) {
   // Not fatal: the app starts, login works, only answering waits for a key
   console.warn("[config] No LLM API key set yet. Add GEMINI_API_KEY or ANTHROPIC_API_KEY to enable answers.");
 }
-if (!config.geminiKey && config.embeddings !== "gemini") {
-  console.warn("[config] No GEMINI_API_KEY: embeddings will run locally and need 400 MB+ of RAM (too much for Render free).");
+if (!config.geminiKey && config.embeddings !== "local") {
+  console.warn("[config] No GEMINI_API_KEY yet: PDF upload and search stay disabled until you add one.");
 }
