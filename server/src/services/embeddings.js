@@ -1,13 +1,11 @@
 // Turns text into vectors. Two options:
-//  - "gemini": Google's embedding API. Uses almost no memory on your server (recommended for Render).
-//  - "local":  a model that runs inside this server. Needs ~400 MB+ of RAM, too heavy for Render's free plan.
+//  - "gemini": Google's embedding API. Uses almost no memory on your server (default, recommended for Render).
+//  - "local":  a model that runs inside this server. Needs ~400 MB+ of RAM. Only used if you set EMBEDDINGS=local.
+// Without a Gemini key the server still runs fine; PDF upload and search just ask for the key.
 // Each chunk remembers which embedder made it, so vectors from different models are never compared.
 import { config } from "../config.js";
 
-export function embedderName() {
-  if (config.embeddings === "local" || config.embeddings === "gemini") return config.embeddings;
-  return config.geminiKey ? "gemini" : "local";
-}
+export const embedderName = () => (config.embeddings === "local" ? "local" : "gemini");
 
 const normalize = (v) => {
   const length = Math.hypot(...v) || 1;
@@ -32,7 +30,11 @@ async function postWithRetry(url, body) {
 }
 
 async function embedGemini(texts) {
-  if (!config.geminiKey) throw new Error("GEMINI_API_KEY is required for Gemini embeddings");
+  if (!config.geminiKey) {
+    const err = new Error("GEMINI_API_KEY is not set");
+    err.code = "NO_EMBED_KEY"; // routes turn this into a friendly "add your API key" message
+    throw err;
+  }
   const model = `models/${config.geminiEmbedModel}`;
   const url = `https://generativelanguage.googleapis.com/v1beta/${model}:batchEmbedContents`;
   const vectors = [];
