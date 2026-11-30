@@ -21,6 +21,13 @@ router.post("/", upload.single("file"), async (req, res) => {
     return res.status(400).json({ error: "Only PDF files are supported for now." });
   }
 
+  // No key yet? Say so right away, before doing any heavy work
+  if (embedderName() === "gemini" && !config.geminiKey) {
+    return res.status(503).json({
+      error: "API key missing. Please add GEMINI_API_KEY in the server settings to enable PDF upload.",
+    });
+  }
+
   const { pages, totalPages } = await extractPages(file.buffer);
   const pieces = pages.flatMap(({ page, text }) =>
     splitText(text, config.chunkSize, config.chunkOverlap).map((t) => ({ page, text: t }))
@@ -34,10 +41,11 @@ router.post("/", upload.single("file"), async (req, res) => {
   try {
     vectors = await embed(pieces.map((p) => p.text));
   } catch (err) {
+    if (err.code === "NO_EMBED_KEY") {
+      return res.status(503).json({ error: "API key missing. Please add GEMINI_API_KEY in the server settings." });
+    }
     console.error(err);
-    return res.status(502).json({
-      error: `Could not process the PDF (${err.message}). Check that GEMINI_API_KEY is set on the server.`,
-    });
+    return res.status(502).json({ error: `Could not process the PDF (${err.message}). Check your GEMINI_API_KEY.` });
   }
 
   // If the same file is uploaded again, remove the old copy first to avoid duplicates
